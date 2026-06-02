@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="خطة الادخار">
+<meta name="theme-color" content="#0f6e56">
+<title>خطة الادخار - 20,000 ريال</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --green: #0f6e56;
+    --green-light: #1d9e75;
+    --green-pale: #e1f5ee;
+    --amber: #ba7517;
+    --amber-pale: #faeeda;
+    --text: #1a1a1a;
+    --text-sec: #555;
+    --text-muted: #999;
+    --bg: #f5f5f0;
+    --card: #ffffff;
+    --border: rgba(0,0,0,0.08);
+    --radius: 16px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --green: #5dcaa5;
+      --green-light: #9fe1cb;
+      --green-pale: #04342c;
+      --amber: #ef9f27;
+      --amber-pale: #412402;
+      --text: #f0f0ee;
+      --text-sec: #aaa;
+      --text-muted: #666;
+      --bg: #111110;
+      --card: #1e1e1c;
+      --border: rgba(255,255,255,0.08);
+    }
+  }
+
+  body {
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    padding-top: calc(var(--safe-top) + 0px);
+    padding-bottom: calc(var(--safe-bottom) + 80px);
+  }
+
+  /* Header */
+  .header {
+    background: var(--green);
+    padding: calc(var(--safe-top) + 20px) 20px 24px;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .header h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.8; }
+  .header-badge {
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Progress bar */
+  .progress-wrap { padding: 16px 20px 0; }
+  .progress-bar-bg {
+    background: rgba(255,255,255,0.25);
+    border-radius: 8px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-bar-fill {
+    background: #9fe1cb;
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.6s ease;
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: calc(var(--safe-top) + 110px);
+    z-index: 99;
+  }
+  .tab {
+    flex: 1;
+    padding: 14px 8px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: var(--green);
+    border-bottom-color: var(--green);
+  }
+
+  /* Sections */
+  .section { display: none; padding: 16px; }
+  .section.active { display: block; }
+
+  /* Stats row */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+  }
+  .stat-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 22px; font-weight: 700; color: var(--text); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.amber { color: var(--amber); }
+  .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Month cards */
+  .month-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.15s;
+    -webkit-user-select: none;
+  }
+  .month-card:active { transform: scale(0.98); }
+  .month-card.done { border-left: 4px solid var(--green-light); }
+  .month-card.partial { border-left: 4px solid var(--amber); }
+  .month-card.pending { border-left: 4px solid var(--border); }
+  .month-card.current { box-shadow: 0 0 0 2px var(--green); }
+
+  .month-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .month-circle.done { background: var(--green-pale); color: var(--green); }
+  .month-circle.partial { background: var(--amber-pale); color: var(--amber); }
+  .month-circle.pending { background: var(--bg); color: var(--text-muted); }
+
+  .month-info { flex: 1; min-width: 0; }
+  .month-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .month-target { font-size: 12px; color: var(--text-sec); margin-top: 2px; }
+  .month-saved-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .month-saved-bar-bg { flex: 1; height: 4px; background: var(--bg); border-radius: 2px; overflow: hidden; }
+  .month-saved-bar { height: 100%; border-radius: 2px; background: var(--green-light); transition: width 0.4s; }
+  .month-saved-bar.amber { background: var(--amber); }
+  .month-saved-pct { font-size: 11px; color: var(--text-muted); min-width: 30px; text-align: left; }
+
+  .month-amount { text-align: left; flex-shrink: 0; }
+  .month-amount .saved { font-size: 15px; font-weight: 700; }
+  .month-amount .saved.green { color: var(--green); }
+  .month-amount .saved.amber { color: var(--amber); }
+  .month-amount .saved.muted { color: var(--text-muted); }
+  .month-amount .sar { font-size: 11px; color: var(--text-muted); }
+
+  /* Input modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--card);
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px calc(var(--safe-bottom) + 24px);
+    width: 100%;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; text-align: center; }
+  .modal-subtitle { font-size: 13px; color: var(--text-sec); text-align: center; margin-bottom: 24px; }
+  .modal-target {
+    background: var(--green-pale);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-target span { font-size: 13px; color: var(--green); }
+  .modal-target strong { font-size: 16px; font-weight: 700; color: var(--green); }
+  .amount-input-wrap { position: relative; margin-bottom: 16px; }
+  .amount-input {
+    width: 100%;
+    padding: 16px 60px 16px 16px;
+    font-size: 24px;
+    font-weight: 700;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--text);
+    text-align: center;
+    outline: none;
+    font-family: inherit;
+    -webkit-appearance: none;
+  }
+  .amount-input:focus { border-color: var(--green); }
+  .input-currency {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .quick-btns { display: flex; gap: 8px; margin-bottom: 20px; }
+  .quick-btn {
+    flex: 1;
+    padding: 10px 4px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text-sec);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+  }
+  .quick-btn:active { background: var(--green-pale); color: var(--green); }
+  .save-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.2s;
+  }
+  .save-btn:active { opacity: 0.85; }
+  .clear-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: #e24b4a;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 8px;
+  }
+
+  /* Chart section */
+  .chart-wrap {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .chart-title { font-size: 14px; font-weight: 600; margin-bottom: 14px; color: var(--text-sec); }
+  .bars-chart { display: flex; align-items: flex-end; gap: 4px; height: 120px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar-track { flex: 1; width: 100%; background: var(--bg); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .bar-fill { background: var(--green-pale); border-radius: 4px; transition: height 0.5s ease; width: 100%; }
+  .bar-fill.done { background: var(--green-light); }
+  .bar-fill.partial { background: var(--amber); opacity: 0.7; }
+  .bar-label { font-size: 9px; color: var(--text-muted); }
+
+  /* Tips */
+  .tips-list { display: flex; flex-direction: column; gap: 10px; }
+  .tip-item {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .tip-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .tip-text { font-size: 14px; line-height: 1.5; color: var(--text-sec); }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 calc(var(--safe-bottom) + 8px);
+    z-index: 100;
+  }
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 8px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 500;
+    transition: color 0.2s;
+    -webkit-user-select: none;
+  }
+  .nav-btn.active { color: var(--green); }
+  .nav-icon { font-size: 22px; line-height: 1; }
+
+  /* Confetti container */
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 300; overflow: hidden; }
+  .confetti-piece {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    animation: fall 1.2s ease-out forwards;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-row">
+    <div>
+      <h1>خطة الادخار 💰</h1>
+      <p>هدف 20,000 ريال في 12 شهراً</p>
+    </div>
+    <div class="header-badge" id="pct-badge">0%</div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="main-progress" style="width:0%"></div>
+    </div>
+    <div class="progress-labels">
+      <span id="saved-total">0 ر.س</span>
+      <span>20,000 ر.س</span>
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="months">📅 الأشهر</div>
+  <div class="tab" data-tab="chart">📈 الرسم</div>
+  <div class="tab" data-tab="tips">💡 نصائح</div>
+</div>
+
+<div id="tab-months" class="section active">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">المدخر</div>
+      <div class="stat-value green" id="s-saved">0</div>
+      <div class="stat-sub">ريال سعودي</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">المتبقي</div>
+      <div class="stat-value amber" id="s-remaining">20,000</div>
+      <div class="stat-sub">ريال سعودي</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">الأشهر المكتملة</div>
+      <div class="stat-value" id="s-completed">0 / 12</div>
+      <div class="stat-sub">شهر</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">الشهر الحالي</div>
+      <div class="stat-value" id="s-current-target">500</div>
+      <div class="stat-sub">المستهدف</div>
+    </div>
+  </div>
+  <div id="months-list"></div>
+</div>
+
+<div id="tab-chart" class="section">
+  <div class="chart-wrap">
+    <div class="chart-title">الادخار الشهري (ريال)</div>
+    <div class="bars-chart" id="monthly-bars"></div>
+  </div>
+  <div class="chart-wrap">
+    <div class="chart-title">التراكم التدريجي</div>
+    <div style="position:relative; height:160px;">
+      <canvas id="cumChart" role="img" aria-label="مخطط التراكم الشهري للادخار"></canvas>
+    </div>
+  </div>
+</div>
+
+<div id="tab-tips" class="section">
+  <div class="tips-list">
+    <div class="tip-item"><span class="tip-icon">🏦</span><span class="tip-text">حوّل المبلغ لحساب توفير منفصل فور استلام الراتب</span></div>
+    <div class="tip-item"><span class="tip-icon">🔄</span><span class="tip-text">لو صعب شهر ما، عوّض في الشهر اللي بعده بدل ما تتوقف</span></div>
+    <div class="tip-item"><span class="tip-icon">📸</span><span class="tip-text">صور شاشة رصيدك كل نهاية شهر لتحفيز نفسك</span></div>
+    <div class="tip-item"><span class="tip-icon">⚡</span><span class="tip-text">الشهر 12 فيه قفزة أكبر - ابدأ تستعد له من الشهر 10</span></div>
+    <div class="tip-item"><span class="tip-icon">🎯</span><span class="tip-text">ضع هدفاً واضحاً لماذا تدخر - هذا يقوّي الالتزام</span></div>
+    <div class="tip-item"><span class="tip-icon">📊</span><span class="tip-text">استخدم هذا التطبيق لتتبع مصاريفك ومدخراتك الشهرية</span></div>
+    <div class="tip-item"><span class="tip-icon">🚀</span><span class="tip-text">الخطة تصاعدية: تبدأ بـ 500 ريال وترتفع 200 كل شهر تدريجياً</span></div>
+  </div>
+</div>
+
+<!-- Input Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">الشهر 1</div>
+    <div class="modal-subtitle" id="modal-subtitle">أدخل المبلغ الذي ادخرته</div>
+    <div class="modal-target">
+      <span>المستهدف</span>
+      <strong id="modal-target-val">500 ر.س</strong>
+    </div>
+    <div class="amount-input-wrap">
+      <input type="number" class="amount-input" id="amount-input" placeholder="0" inputmode="numeric">
+      <span class="input-currency">ر.س</span>
+    </div>
+    <div class="quick-btns" id="quick-btns"></div>
+    <button class="save-btn" id="save-btn">💾 حفظ المبلغ</button>
+    <button class="clear-btn" id="clear-btn">🗑 مسح الشهر</button>
+  </div>
+</div>
+
+<!-- Confetti -->
+<div class="confetti" id="confetti"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const PLAN = [
+  { month: 1,  target: 500  },
+  { month: 2,  target: 700  },
+  { month: 3,  target: 900  },
+  { month: 4,  target: 1100 },
+  { month: 5,  target: 1300 },
+  { month: 6,  target: 1500 },
+  { month: 7,  target: 1700 },
+  { month: 8,  target: 1900 },
+  { month: 9,  target: 2100 },
+  { month: 10, target: 2300 },
+  { month: 11, target: 2600 },
+  { month: 12, target: 3400 },
+];
+const TOTAL_GOAL = 20000;
+const STORAGE_KEY = 'savings_plan_v1';
+
+let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+let selectedMonth = null;
+let cumChart = null;
+
+function fmt(n) {
+  return Math.round(n).toLocaleString('ar-SA');
+}
+
+function getSaved(m) {
+  return parseFloat(data[m] || 0);
+}
+
+function totalSaved() {
+  return PLAN.reduce((s, p) => s + getSaved(p.month), 0);
+}
+
+function getStatus(m) {
+  const s = getSaved(m);
+  if (s <= 0) return 'pending';
+  if (s >= PLAN[m-1].target) return 'done';
+  return 'partial';
+}
+
+function updateHeader() {
+  const saved = totalSaved();
+  const pct = Math.min(100, Math.round((saved / TOTAL_GOAL) * 100));
+  document.getElementById('main-progress').style.width = pct + '%';
+  document.getElementById('pct-badge').textContent = pct + '%';
+  document.getElementById('saved-total').textContent = fmt(saved) + ' ر.س';
+}
+
+function updateStats() {
+  const saved = totalSaved();
+  const remaining = Math.max(0, TOTAL_GOAL - saved);
+  const completed = PLAN.filter(p => getStatus(p.month) === 'done').length;
+  const currentMonth = PLAN.find(p => getStatus(p.month) !== 'done');
+  document.getElementById('s-saved').textContent = fmt(saved);
+  document.getElementById('s-remaining').textContent = fmt(remaining);
+  document.getElementById('s-completed').textContent = completed + ' / 12';
+  document.getElementById('s-current-target').textContent = currentMonth ? fmt(currentMonth.target) : '✅';
+}
+
+function renderMonths() {
+  const list = document.getElementById('months-list');
+  list.innerHTML = '';
+  PLAN.forEach(p => {
+    const status = getStatus(p.month);
+    const saved = getSaved(p.month);
+    const pct = Math.min(100, p.target > 0 ? Math.round((saved / p.target) * 100) : 0);
+    const card = document.createElement('div');
+    card.className = `month-card ${status}`;
+    const isNext = PLAN.find(x => getStatus(x.month) !== 'done');
+    if (isNext && isNext.month === p.month) card.classList.add('current');
+    card.innerHTML = `
+      <div class="month-circle ${status}">${p.month}</div>
+      <div class="month-info">
+        <div class="month-name">الشهر ${p.month}</div>
+        <div class="month-target">المستهدف: ${fmt(p.target)} ر.س</div>
+        <div class="month-saved-row">
+          <div class="month-saved-bar-bg">
+            <div class="month-saved-bar ${status === 'partial' ? 'amber' : ''}" style="width:${pct}%"></div>
+          </div>
+          <span class="month-saved-pct">${pct}%</span>
+        </div>
+      </div>
+      <div class="month-amount">
+        <div class="saved ${status === 'done' ? 'green' : status === 'partial' ? 'amber' : 'muted'}">${saved > 0 ? fmt(saved) : '-'}</div>
+        <div class="sar">ريال</div>
+      </div>
+    `;
+    card.addEventListener('click', () => openModal(p.month));
+    list.appendChild(card);
+  });
+}
+
+function renderBars() {
+  const container = document.getElementById('monthly-bars');
+  container.innerHTML = '';
+  const maxTarget = Math.max(...PLAN.map(p => p.target));
+  PLAN.forEach(p => {
+    const saved = getSaved(p.month);
+    const status = getStatus(p.month);
+    const fillPct = Math.min(100, (p.target / maxTarget) * 100);
+    const savedPct = Math.min(100, (saved / p.target) * fillPct);
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    col.innerHTML = `
+      <div class="bar-track" style="height:100%">
+        <div class="bar-fill ${status}" style="height:${fillPct}%; opacity:${status === 'pending' ? '0.3' : '1'}"></div>
+      </div>
+      <div class="bar-label">${p.month}</div>
+    `;
+    container.appendChild(col);
+  });
+}
+
+function renderCumChart() {
+  const labels = PLAN.map(p => p.month + '');
+  const planData = PLAN.map((_, i) => PLAN.slice(0, i+1).reduce((s, p) => s + p.target, 0));
+  const actualData = PLAN.map(p => {
+    const s = getSaved(p.month);
+    return s > 0 ? s : null;
+  });
+  // Build cumulative actual
+  let cumActual = [];
+  let running = 0;
+  PLAN.forEach(p => {
+    const s = getSaved(p.month);
+    if (s > 0) { running += s; cumActual.push(running); }
+    else cumActual.push(null);
+  });
+
+  const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  if (cumChart) cumChart.destroy();
+  cumChart = new Chart(document.getElementById('cumChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'الخطة',
+          data: planData,
+          borderColor: isDark ? '#5dcaa5' : '#0f6e56',
+          borderWidth: 2,
+          borderDash: [5,4],
+          pointRadius: 0,
+          fill: false,
+          tension: 0.3,
+        },
+        {
+          label: 'الفعلي',
+          data: cumActual,
+          borderColor: isDark ? '#ef9f27' : '#ba7517',
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: isDark ? '#ef9f27' : '#ba7517',
+          fill: false,
+          tension: 0.3,
+          spanGaps: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => fmt(ctx.parsed.y) + ' ر.س'
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { font: { size: 11 }, color: isDark ? '#999' : '#888' },
+          grid: { display: false }
+        },
+        y: {
+          ticks: {
+            font: { size: 10 }, color: isDark ? '#999' : '#888',
+            callback: v => (v/1000) + 'k'
+          },
+          grid: { color: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)' }
+        }
+      }
+    }
+  });
+}
+
+function openModal(month) {
+  selectedMonth = month;
+  const p = PLAN[month - 1];
+  const saved = getSaved(month);
+  document.getElementById('modal-title').textContent = 'الشهر ' + month;
+  document.getElementById('modal-subtitle').textContent = 'أدخل المبلغ الذي ادخرته فعلياً';
+  document.getElementById('modal-target-val').textContent = fmt(p.target) + ' ر.س';
+  document.getElementById('amount-input').value = saved > 0 ? saved : '';
+
+  // Quick buttons
+  const qb = document.getElementById('quick-btns');
+  qb.innerHTML = '';
+  [p.target * 0.5, p.target * 0.75, p.target, p.target * 1.25].forEach(v => {
+    const btn = document.createElement('button');
+    btn.className = 'quick-btn';
+    btn.textContent = fmt(v);
+    btn.addEventListener('click', () => {
+      document.getElementById('amount-input').value = Math.round(v);
+    });
+    qb.appendChild(btn);
+  });
+
+  document.getElementById('modal').classList.add('open');
+  setTimeout(() => document.getElementById('amount-input').focus(), 350);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  selectedMonth = null;
+}
+
+function saveAmount() {
+  if (!selectedMonth) return;
+  const val = parseFloat(document.getElementById('amount-input').value) || 0;
+  if (val < 0) return;
+  const wasComplete = totalSaved() >= TOTAL_GOAL;
+  data[selectedMonth] = val;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  closeModal();
+  refreshAll();
+  if (!wasComplete && totalSaved() >= TOTAL_GOAL) launchConfetti();
+}
+
+function clearMonth() {
+  if (!selectedMonth) return;
+  delete data[selectedMonth];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  closeModal();
+  refreshAll();
+}
+
+function refreshAll() {
+  updateHeader();
+  updateStats();
+  renderMonths();
+  renderBars();
+  if (document.getElementById('tab-chart').classList.contains('active')) renderCumChart();
+}
+
+function launchConfetti() {
+  const container = document.getElementById('confetti');
+  const colors = ['#1d9e75','#ba7517','#5dcaa5','#ef9f27','#0f6e56'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `
+      left: ${Math.random()*100}%;
+      top: -10px;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      animation-delay: ${Math.random()*0.8}s;
+      animation-duration: ${0.8 + Math.random()*0.8}s;
+      transform: rotate(${Math.random()*360}deg);
+    `;
+    container.appendChild(p);
+  }
+  setTimeout(() => container.innerHTML = '', 3000);
+}
+
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    const id = 'tab-' + tab.dataset.tab;
+    document.getElementById(id).classList.add('active');
+    if (tab.dataset.tab === 'chart') renderCumChart();
+  });
+});
+
+// Modal controls
+document.getElementById('save-btn').addEventListener('click', saveAmount);
+document.getElementById('clear-btn').addEventListener('click', clearMonth);
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+document.getElementById('amount-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') saveAmount();
+});
+
+// Init with demo data (first 2 months done as in Excel)
+if (!localStorage.getItem(STORAGE_KEY)) {
+  data = { 1: 500, 2: 700 };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+refreshAll();
+</script>
+</body>
+</html>
